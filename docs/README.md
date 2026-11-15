@@ -102,3 +102,6 @@ Use this repo for deployable definitions and repeatable commands. Do not store r
 
 - `../services/home-assistant-weather/README.md` - pinned station observations,
   independent NWS forecast/alerts, NOAA radar, source freshness and narrow recovery.
+
+- `../services/sketchup-mcp/README.md` - pinned Nimo SketchUp bridge, SSH stdio
+  connection to 9950x Codex, native acceptance and narrow recovery.

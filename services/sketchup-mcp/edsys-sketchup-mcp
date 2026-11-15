@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+"""Run the pinned Nimo-local SketchUp MCP over the existing private SSH route."""
+import base64
+import json
+import os
+from pathlib import Path
+
+routing = json.loads((Path.home() / '.local/share/edsys-nimo-desktop-control/config.json').read_text())
+script = r"""$ErrorActionPreference='Stop';$ProgressPreference='SilentlyContinue';[Console]::OutputEncoding=New-Object Text.UTF8Encoding($false);$env:SKETCHUP_MCP_PORT='9876';$env:SKETCHUP_MCP_TIMEOUT='120';& 'C:\Program Files\nodejs\node.exe' (Join-Path $env:LOCALAPPDATA 'EdSys\SketchUpMCP\v1.4.0\server\index.mjs');exit $LASTEXITCODE"""
+encoded = base64.b64encode(script.encode('utf-16le')).decode('ascii')
+args = ['ssh', '-T', '-F', routing['ssh_config'], '-o', 'BatchMode=yes',
+        '-o', 'ConnectTimeout=10', '-o', 'ServerAliveInterval=15',
+        '-o', 'ServerAliveCountMax=2', '-o', 'ClearAllForwardings=yes',
+        routing['host'], 'powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -EncodedCommand ' + encoded]
+os.execvp(args[0], args)
