@@ -1,0 +1,24 @@
+name: EdSys Storage Dashboard
+description: Private Homepage view of drive health, capacity gauges and mapped storage.
+host: 9950x
+runtime: Docker Compose on the existing Homepage bridge; image pinned by digest
+status: deployed-private
+ports:
+  - 3023/tcp on the verified loopback, LAN and Tailnet addresses
+volumes:
+  - /srv/homepage-storage/config:/app/config
+  - /var/lib/edsys-storage-inventory/public:/app/public/inventory:ro
+environment:
+  TZ: America/New_York
+  HOMEPAGE_ALLOWED_HOSTS: exact private host names and addresses on TCP 3023
+secrets_required: []
+backup:
+  source: Homepage storage/config and the infrastructure storage inventory service
+  custom_roster: /etc/edsys-storage-inventory/hosts.json
+  recovery: Restore configuration and regenerate the storage snapshot.
+monitoring:
+  - Internal Homepage health check and same-origin inventory JSON
+  - edsys-storage-inventory.timer and per-source freshness
+restore_notes: Keep the listener private and reuse the already provisioned Homepage bridge.
+owner: Jeremy
+last_verified: '2026-12-02'

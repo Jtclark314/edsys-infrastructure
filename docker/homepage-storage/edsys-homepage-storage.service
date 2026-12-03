@@ -1,0 +1,17 @@
+[Unit]
+Description=Private EdSys Storage Homepage dashboard
+Requires=docker.service
+Wants=network-online.target tailscaled.service
+After=docker.service network-online.target tailscaled.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Restart=on-failure
+RestartSec=15s
+ExecStart=/usr/bin/docker compose --env-file /srv/homepage-storage/.env -f /srv/homepage-storage/compose.yaml up -d --pull never
+ExecStop=/usr/bin/docker compose --env-file /srv/homepage-storage/.env -f /srv/homepage-storage/compose.yaml stop homepage-storage
+TimeoutStartSec=90
+
+[Install]
+WantedBy=multi-user.target

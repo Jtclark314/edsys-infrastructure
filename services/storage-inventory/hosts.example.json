@@ -1,0 +1,170 @@
+{
+  "interval_seconds": 180,
+  "capacity_warning_percent": 80,
+  "capacity_critical_percent": 92,
+  "hosts": [
+    {
+      "id": "9950x",
+      "label": "9950x",
+      "group": "Workhorse & media",
+      "adapter": "local"
+    },
+    {
+      "id": "pve-node0",
+      "label": "Proxmox Node 0",
+      "group": "Proxmox & virtual storage",
+      "adapter": "linux",
+      "ssh": "pve-node0",
+      "role": "proxmox"
+    },
+    {
+      "id": "pve-node1",
+      "label": "Proxmox Node 1",
+      "group": "Proxmox & virtual storage",
+      "adapter": "linux",
+      "ssh": "pve-node1",
+      "role": "proxmox"
+    },
+    {
+      "id": "pve-node2",
+      "label": "Proxmox Node 2",
+      "group": "Proxmox & virtual storage",
+      "adapter": "linux",
+      "ssh": "pve-node2",
+      "role": "proxmox"
+    },
+    {
+      "id": "pve-node3",
+      "label": "Proxmox Node 3 \u00b7 EdCore",
+      "group": "Proxmox & virtual storage",
+      "adapter": "linux",
+      "ssh": "pve-node3",
+      "role": "proxmox"
+    },
+    {
+      "id": "proxmox-guests",
+      "label": "Proxmox guest disks",
+      "group": "Proxmox & virtual storage",
+      "adapter": "linux",
+      "ssh": "pve-node0",
+      "role": "guests"
+    },
+    {
+      "id": "pihole1",
+      "label": "Pi-hole Primary",
+      "group": "Raspberry Pi & network",
+      "adapter": "linux",
+      "ssh": "pihole1"
+    },
+    {
+      "id": "pihole2",
+      "label": "Pi-hole Secondary",
+      "group": "Raspberry Pi & network",
+      "adapter": "linux",
+      "ssh": "pihole2"
+    },
+    {
+      "id": "living-room-pi",
+      "label": "Living Room Pi 5",
+      "group": "Raspberry Pi & network",
+      "adapter": "linux",
+      "ssh": "edsys-edge-livingroom"
+    },
+    {
+      "id": "edrouter",
+      "label": "EdSys Router",
+      "group": "Raspberry Pi & network",
+      "adapter": "linux",
+      "ssh": "edrouter-node0",
+      "role": "guest"
+    },
+    {
+      "id": "edsys-ingress",
+      "label": "EdSys Ingress",
+      "group": "Raspberry Pi & network",
+      "adapter": "linux",
+      "ssh": "edsys-ingress"
+    },
+    {
+      "id": "arr-server",
+      "label": "ARR Server",
+      "group": "Service hosts",
+      "adapter": "linux",
+      "ssh": "arr-server",
+      "role": "guest"
+    },
+    {
+      "id": "node1-services",
+      "label": "Node 1 Services",
+      "group": "Service hosts",
+      "adapter": "linux",
+      "ssh": "node1-services",
+      "role": "guest"
+    },
+    {
+      "id": "family-services",
+      "label": "Family Services",
+      "group": "Service hosts",
+      "adapter": "linux",
+      "ssh": "family-services",
+      "role": "guest"
+    },
+    {
+      "id": "netbox",
+      "label": "NetBox",
+      "group": "Service hosts",
+      "adapter": "linux",
+      "ssh": "netbox",
+      "role": "guest"
+    },
+    {
+      "id": "edsys-voice",
+      "label": "EdSys Voice",
+      "group": "Service hosts",
+      "adapter": "linux",
+      "ssh": "edsys-voice",
+      "role": "guest"
+    },
+    {
+      "id": "basecamp",
+      "label": "Basecamp \u00b7 Foothills",
+      "group": "Foothills & Windows",
+      "adapter": "windows",
+      "ssh": "basecamp",
+      "session_snapshot": true,
+      "export_shares": true
+    },
+    {
+      "id": "nimo",
+      "label": "Nimo Laptop",
+      "group": "Foothills & Windows",
+      "adapter": "windows",
+      "ssh": "nimo-laptop",
+      "bridge": "nimo"
+    },
+    {
+      "id": "work-laptop",
+      "label": "Foothills Work Laptop",
+      "group": "Foothills & Windows",
+      "adapter": "windows",
+      "ssh": "work-laptop",
+      "bridge": "work_laptop"
+    },
+    {
+      "id": "maktop",
+      "label": "Maktop",
+      "group": "Other managed devices",
+      "adapter": "pending",
+      "note": "No enrolled storage telemetry route"
+    }
+  ],
+  "capacity_fallbacks": [
+    {
+      "host": "basecamp",
+      "card": "letter:Q:",
+      "expected_label": "Q: EdSys-Share",
+      "backing_host": "9950x",
+      "backing_card": "mount:/EdSys-Share"
+    }
+  ]
+}

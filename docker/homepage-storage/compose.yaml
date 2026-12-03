@@ -1,0 +1,30 @@
+services:
+  homepage-storage:
+    image: ghcr.io/gethomepage/homepage@sha256:019d8f063a7299e7c1c51ee4a70b692291809af3244894fbec2c2ac7d1f71b18
+    pull_policy: never
+    container_name: homepage-storage
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3023:3000"
+      - "${STORAGE_LAN_IP:?Set the private LAN address}:3023:3000"
+      - "${STORAGE_TAILNET_IP:?Set the private Tailnet address}:3023:3000"
+    environment:
+      TZ: America/New_York
+      HOMEPAGE_ALLOWED_HOSTS: "127.0.0.1:3023,localhost:3023,9950x:3023,${STORAGE_LAN_IP}:3023,${STORAGE_TAILNET_IP}:3023"
+    volumes:
+      - type: bind
+        source: /srv/homepage-storage/config
+        target: /app/config
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /var/lib/edsys-storage-inventory/public
+        target: /app/public/inventory
+        read_only: true
+        bind:
+          create_host_path: false
+
+networks:
+  default:
+    name: homepage_default
+    external: true

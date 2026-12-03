@@ -1,0 +1,15 @@
+[Unit]
+Description=Collect EdSys storage capacity and health
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=jeremy
+Group=jeremy
+StateDirectory=edsys-storage-inventory
+StateDirectoryMode=0755
+WorkingDirectory=/opt/edsys-storage-inventory
+ExecStart=/usr/bin/python3 /opt/edsys-storage-inventory/collect.py --config /etc/edsys-storage-inventory/hosts.json --output /var/lib/edsys-storage-inventory/public/storage.json
+TimeoutStartSec=150
+UMask=0022
