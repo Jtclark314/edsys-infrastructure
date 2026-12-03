@@ -17,7 +17,10 @@ the starting point.
 
 Adapters support local Linux, SSH Linux, Proxmox storage pools, the Proxmox
 guest inventory, and Windows through existing SSH and limited desktop
-controls. The scoped Basecamp inventory task supplies drive letters from
+controls. For a QEMU guest with a working guest agent, set the Linux role
+to `guest-agent`, use the Proxmox node's SSH alias, and set its numeric
+`vmid` to display measured guest filesystems. Home Assistant uses this route.
+The scoped Basecamp inventory task supplies drive letters from
 its existing desktop logon. To install it, run `install-basecamp-probe.ps1`
 through the existing Windows administration path with the base64-encoded
 `probe_windows.ps1` over stdin. Its task runs in the existing signed-in

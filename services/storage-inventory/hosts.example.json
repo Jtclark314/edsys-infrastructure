@@ -65,7 +65,7 @@
     },
     {
       "id": "living-room-pi",
-      "label": "Living Room Pi 5",
+      "label": "Bedroom Pi 5",
       "group": "Raspberry Pi & network",
       "adapter": "linux",
       "ssh": "edsys-edge-livingroom"
@@ -118,12 +118,13 @@
       "role": "guest"
     },
     {
-      "id": "edsys-voice",
-      "label": "EdSys Voice",
+      "id": "home-assistant",
+      "label": "Home Assistant",
       "group": "Service hosts",
       "adapter": "linux",
-      "ssh": "edsys-voice",
-      "role": "guest"
+      "ssh": "pve-node3",
+      "role": "guest-agent",
+      "vmid": 300
     },
     {
       "id": "basecamp",

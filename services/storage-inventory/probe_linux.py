@@ -176,6 +176,27 @@ def proxmox_cards():
     return cards, None
 
 
+def guest_filesystems(vmid):
+    node = socket.gethostname().split(".")[0]
+    data = json_command("pvesh", "get", f"/nodes/{node}/qemu/{vmid}/agent/get-fsinfo",
+                        "--output-format", "json", timeout=15, default={})
+    cards = []
+    for row in data.get("result", []):
+        target, filesystem = row.get("mountpoint"), row.get("type")
+        if not target or not row.get("disk") or filesystem in {"erofs", "squashfs", "iso9660", "udf"}:
+            continue
+        capacity, used = row.get("total-bytes"), row.get("used-bytes")
+        if type(capacity) is not int or type(used) is not int or capacity <= 0 or not 0 <= used <= capacity:
+            continue
+        cards.append({
+            "id": f"mount:{target}", "label": target, "kind": "volume",
+            "detail": filesystem or "Filesystem", "basis": "Proxmox guest agent",
+            "capacity_bytes": capacity, "used_bytes": used,
+            "health": "good", "health_text": "Capacity read",
+        })
+    return cards
+
+
 def parse_size(text):
     match = re.fullmatch(r"(\d+(?:\.\d+)?)([KMGTPE]?)", text, flags=re.I)
     if not match:
@@ -224,6 +245,8 @@ if __name__ == "__main__":
     role = sys.argv[1] if len(sys.argv) > 1 else "bare"
     if role == "guests":
         print(json.dumps({"cards": guest_disks()}))
+    elif role == "guest-agent":
+        print(json.dumps({"cards": guest_filesystems(int(sys.argv[2]))}))
     else:
         inventory = linux_cards(role)
         notice = None

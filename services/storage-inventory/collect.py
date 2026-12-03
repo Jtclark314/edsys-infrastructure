@@ -173,7 +173,10 @@ def collect_host(host, config):
     if adapter == "local":
         return observations([sys.executable, str(script), role])
     if adapter == "linux":
-        return observations([*SSH, host["ssh"], "python3", "-", role], stdin=script.read_text(),
+        arguments = [role]
+        if role == "guest-agent":
+            arguments.append(str(host["vmid"]))
+        return observations([*SSH, host["ssh"], "python3", "-", *arguments], stdin=script.read_text(),
                             timeout=65 if role == "guests" else 38)
     return windows(host, config["interval_seconds"])
 
@@ -214,8 +217,13 @@ def read_config(path):
         keys.add(host_id)
         if host["adapter"] not in {"local", "linux", "windows", "pending"}:
             raise ValueError(f"Invalid host adapter: {host_id}")
-        if host.get("role", "bare") not in {"bare", "guest", "guests", "proxmox"}:
+        role = host.get("role", "bare")
+        if role not in {"bare", "guest", "guests", "guest-agent", "proxmox"}:
             raise ValueError(f"Invalid Linux host role: {host_id}")
+        if role == "guest-agent":
+            vmid = host.get("vmid")
+            if host["adapter"] != "linux" or type(vmid) is not int or not 100 <= vmid <= 999999999:
+                raise ValueError(f"Invalid Proxmox guest agent source: {host_id}")
         if (host["adapter"] in {"linux", "windows"} and
             not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.:-]*", host.get("ssh", ""))):
             raise ValueError(f"Invalid SSH alias: {host_id}")

@@ -48,6 +48,22 @@ class StorageTests(unittest.TestCase):
             collect.write_snapshot(output, {"schema": 1, "hosts": []})
             self.assertEqual(json.loads(output.read_text()), {"schema": 1, "hosts": []})
 
+    def test_guest_agent_includes_only_measured_disk_filesystems(self):
+        readings = {"result": [
+            {"mountpoint": "/mnt/data", "type": "ext4", "disk": [{}],
+             "total-bytes": 100, "used-bytes": 12},
+            {"mountpoint": "/tmp", "type": "ext4", "disk": [],
+             "total-bytes": 50, "used-bytes": 10},
+            {"mountpoint": "/", "type": "erofs", "disk": [{}],
+             "total-bytes": 25, "used-bytes": 25},
+            {"mountpoint": "/bad", "type": "ext4", "disk": [{}],
+             "total-bytes": 50, "used-bytes": 70},
+        ]}
+        with patch.object(probe_linux, "json_command", return_value=readings):
+            cards = probe_linux.guest_filesystems(300)
+        self.assertEqual([(c["id"], c["used_bytes"], c["basis"]) for c in cards],
+                         [("mount:/mnt/data", 12, "Proxmox guest agent")])
+
     def test_virtual_disk_sizes_use_proxmox_binary_units(self):
         self.assertEqual(probe_linux.parse_size("32G"), 32 * 1024 ** 3)
         self.assertEqual(probe_linux.parse_size("512M"), 512 * 1024 ** 2)

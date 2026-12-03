@@ -114,10 +114,16 @@ if ($SaveSnapshot) {
     [void][System.IO.Directory]::CreateDirectory($folder)
     $path = Join-Path $folder 'snapshot.json'
     $temp = Join-Path $folder ('snapshot.' + $PID + '.tmp')
-    [System.IO.File]::WriteAllText($temp, $json, [System.Text.UTF8Encoding]::new($false))
-    if ([System.IO.File]::Exists($path)) {
-        [System.IO.File]::Replace($temp, $path, $null)
-    } else {
-        [System.IO.File]::Move($temp, $path)
+    $backup = Join-Path $folder ('snapshot.' + $PID + '.bak')
+    $ErrorActionPreference = 'Stop'
+    try {
+        [System.IO.File]::WriteAllText($temp, $json, [System.Text.UTF8Encoding]::new($false))
+        if ([System.IO.File]::Exists($path)) {
+            [System.IO.File]::Replace($temp, $path, $backup)
+        } else {
+            [System.IO.File]::Move($temp, $path)
+        }
+    } finally {
+        Remove-Item -LiteralPath $temp, $backup -ErrorAction SilentlyContinue
     }
 } else { $json }
