@@ -291,6 +291,21 @@ noninteractive session, elevated token, or missing check produces unknown status
 No configured Syncthing folders means not applicable, not a synchronization pass.
 The protected agent directory and existing enrollment identity are preserved.
 
+The Windows user-readiness task uses the shared `QuietTask.cs` launcher from
+`services/nimo-desktop-control/quiet-startup/`. The signed Dell bundle carries
+the launcher source and `New-UserReadinessTaskAction.ps1`. The installer compiles
+a Windows GUI executable in the protected Fleet agent directory. It starts one
+Windows PowerShell 5.1 process without a console window and returns its exit
+code to Task Scheduler. The script checks SMB roots in that one PowerShell
+process with a four-second wait per root. The limited interactive account is
+required to see the signed-in user's mapped drives.
+
+The 2026-12-11 work-laptop repair changed only the existing readiness task's
+launch action. The original signed bundle and exact pre-change task XML are
+retained on the laptop. Restore the backed-up task XML from the protected
+repair directory if the launch action needs to be rolled back. Verify task
+exit status and the timestamp of the private readiness report after a run.
+
 The signed heartbeat adds service health, Sunshine control/RTSP listener checks
 on the Tailscale address, and system disk capacity. Listener checks do not verify
 video resolution or end-to-end streaming. Disk warnings occur below 10% or 20 GiB

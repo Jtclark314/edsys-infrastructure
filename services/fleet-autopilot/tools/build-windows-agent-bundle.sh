@@ -18,6 +18,9 @@ mkdir -p "${output}/bundle/adapters"
 )
 install -m 0600 "${root}/windows/dell-agent/config.example.json" "${output}/config.example.json"
 install -m 0600 "${root}/windows/dell-agent/install-agent.ps1" "${output}/install-agent.ps1"
+install -m 0600 "${root}/windows/dell-agent/observe-user-readiness.ps1" "${output}/observe-user-readiness.ps1"
+install -m 0600 "${root}/windows/dell-agent/New-UserReadinessTaskAction.ps1" "${output}/New-UserReadinessTaskAction.ps1"
+install -m 0600 "${root}/../nimo-desktop-control/quiet-startup/QuietTask.cs" "${output}/QuietTask.cs"
 install -m 0600 "${root}/windows/node-toolchain-adapter.ps1" "${output}/bundle/adapters/node-toolchain-adapter.ps1"
 
 public_key="$(ssh-keygen -y -f "${signing_key}")"

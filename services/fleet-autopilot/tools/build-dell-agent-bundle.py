@@ -62,6 +62,10 @@ def copy_payload(source_root: Path, destination: Path) -> list[Path]:
     agent = source_root / "windows" / "dell-agent"
     mappings = {
         agent / "observe-user-readiness.ps1": destination / "observe-user-readiness.ps1",
+        agent / "New-UserReadinessTaskAction.ps1": destination / "New-UserReadinessTaskAction.ps1",
+        source_root.parent / "nimo-desktop-control" / "quiet-startup" / "QuietTask.cs": (
+            destination / "QuietTask.cs"
+        ),
         agent / "config.example.json": destination / "config.example.json",
         agent / "install-agent.ps1": destination / "install-agent.ps1",
         source_root / "windows" / "node-toolchain-adapter.ps1": (

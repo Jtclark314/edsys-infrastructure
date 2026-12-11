@@ -19,21 +19,24 @@ $expected=[ordered]@{
 }
 $shell=New-Object -ComObject Shell.Application
 $visible=@($shell.Namespace(17).Items() | ForEach-Object {$_.Path})
+# Invoke the CLR method on a worker thread in Windows PowerShell 5.1. A blocked
+# SMB read has a four-second budget and cannot stall the remaining drive checks.
+$directoryExists = [Delegate]::CreateDelegate(
+    [Func[string,bool]], [IO.Directory].GetMethod('Exists', [Type[]]@([string]))
+)
 foreach($letter in $expected.Keys) {
  $status='warning';$detail='Mapping missing, incorrect, or not visible in Explorer.'
  try {
   $mapping=Get-SmbMapping -LocalPath ($letter+':') -ErrorAction Stop
   if($mapping.RemotePath.TrimEnd('\') -ieq $expected[$letter].TrimEnd('\') -and $visible -contains ($letter+':\')) {
-   # SMB can block beyond PowerShell timeouts; isolate and bound each root read.
-   $code="if(Test-Path -LiteralPath '${letter}:\'){exit 0}else{exit 1}"
-   $encoded=[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($code))
-   $proc=Start-Process powershell.exe -ArgumentList @('-NoProfile','-NonInteractive','-EncodedCommand',$encoded) -WindowStyle Hidden -PassThru
-   try {
-    if($proc.WaitForExit(4000)) {
-     if($proc.ExitCode -eq 0) {$status='ok';$detail='Expected mapping is visible and readable in the normal desktop session.'}
+   $read = $directoryExists.BeginInvoke("${letter}:\", $null, $null)
+   $completion = $read.AsyncWaitHandle
+   if($completion.WaitOne(4000)) {
+    try {
+     if($directoryExists.EndInvoke($read)) {$status='ok';$detail='Expected mapping is visible and readable in the normal desktop session.'}
      else {$detail='Expected mapping is visible but its root is not readable.'}
-    } else { $proc.Kill();$detail='Root read exceeded four seconds.' }
-   } finally {$proc.Dispose()}
+    } finally {$completion.Dispose()}
+   } else {$detail='Root read exceeded four seconds.'}
   }
  } catch {$detail='Could not confirm the expected desktop mapping.'}
  Add-Check ('drive-'+$letter) ($letter+': drive') $status $detail

@@ -92,6 +92,11 @@ $action = New-ScheduledTaskAction -Execute $executable -Argument $arguments
 $trigger = New-ScheduledTaskTrigger -AtLogOn
 $triggerBoot = New-ScheduledTaskTrigger -AtStartup
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -RestartCount 12 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit ([TimeSpan]::Zero)
+if (-not $RunAsSystem) {
+    $launchRoot = Join-Path $InstallRoot ('ReadinessLauncher-' + [guid]::NewGuid().ToString('N'))
+    $observerAction = & (Join-Path $InstallRoot 'New-UserReadinessTaskAction.ps1') `
+        -LaunchRoot $launchRoot -ObserverPath (Join-Path $InstallRoot 'observe-user-readiness.ps1')
+}
 if ($RunAsSystem) {
     $principal = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
 }
@@ -100,7 +105,6 @@ else {
 }
 Register-ScheduledTask -TaskName 'EdSys-Fleet-Outbound-Agent' -Action $action -Trigger @($trigger,$triggerBoot) -Settings $settings -Principal $principal -Force | Out-Null
 if (-not $RunAsSystem) {
-    $observerAction = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy RemoteSigned -File "' + (Join-Path $InstallRoot 'observe-user-readiness.ps1') + '"')
     $observerPrincipal = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited
     $observerRepeat = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(5) -RepetitionInterval (New-TimeSpan -Minutes 5)
     $observerSettings = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 2) -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
