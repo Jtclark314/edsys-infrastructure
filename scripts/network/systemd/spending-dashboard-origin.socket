@@ -1,0 +1,11 @@
+[Unit]
+Description=Private Unix socket for Tailscale Serve to the Spending Dashboard
+
+[Socket]
+ListenStream=/run/spending-dashboard-origin/http.sock
+DirectoryMode=0700
+SocketMode=0600
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

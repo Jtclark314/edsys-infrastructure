@@ -1,4 +1,41 @@
-# 9950x AI Tailnet Socket Proxy
+# 9950x private Tailscale access
+
+## Spending Dashboard
+
+Metabase still listens at `http://192.168.50.50:3011/`. Tailscale Serve
+provides `https://9950x.taile832fe.ts.net:3011/` through a root-only Unix
+socket. The socket starts a dedicated systemd proxy on demand. It forwards
+only to the existing Metabase listener. The existing login applies to both
+addresses. The spending capture API, database, volumes and backups are unchanged.
+The proxy has no persistent data. Keep its two unit files for recovery.
+
+From this directory, verify the LAN health check and confirm the Serve port
+is free or already assigned to this socket. On 9950x, install with
+
+```bash
+curl -fsS http://192.168.50.50:3011/api/health
+tailscale serve status
+sudo systemd-analyze verify systemd/spending-dashboard-origin.{socket,service}
+sudo install -m 0644 systemd/spending-dashboard-origin.{socket,service} /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now spending-dashboard-origin.socket
+sudo tailscale serve --bg --https=3011 unix:/run/spending-dashboard-origin/http.sock
+curl -fsS https://9950x.taile832fe.ts.net:3011/api/health
+tailscale funnel status
+```
+
+Verify the Metabase sign-in form and an unauthenticated HTTP 401 from
+`/api/dashboard` on both networks. Check both Launch Center and Master from
+a second device. The Unix socket stays enabled while the idle proxy exits.
+To roll back only this path, run `sudo tailscale serve --https=3011 off`
+and `sudo systemctl disable --now spending-dashboard-origin.socket`.
+Stop `spending-dashboard-origin.service` if still active. Leave the LAN
+container, saved data and other Serve ports intact.
+
+Left Field on 3187 has its own user service and Unix socket. Its recovery
+steps live in `/home/jeremy/projects/workbench/left-field/README.md`.
+
+## AI Tailnet socket proxy
 
 The remote-capable AI services on `9950x` publish their Docker ports directly
 only on loopback and `192.168.50.50`. Eight systemd socket instances expose the
