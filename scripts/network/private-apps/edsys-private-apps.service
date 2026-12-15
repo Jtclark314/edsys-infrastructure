@@ -1,0 +1,30 @@
+[Unit]
+Description=Private dashboard app origins for Tailscale Serve
+After=network.target
+
+[Service]
+ExecStart=/usr/local/libexec/edsys-private-apps
+DynamicUser=yes
+RuntimeDirectory=edsys-private-apps
+RuntimeDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=192.168.50.75/32 192.168.50.78/32 192.168.50.201/32 192.168.50.76/32
+
+[Install]
+WantedBy=multi-user.target

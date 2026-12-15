@@ -1,5 +1,9 @@
 # 9950x private Tailscale access
 
+For Home Assistant, Paperless, Music Assistant, Overseerr and Grafana, see
+[Private web apps](private-apps/README.md) for the fixed LAN destinations,
+Tailscale HTTPS ports, systemd service, verification and rollback.
+
 ## Spending Dashboard
 
 Metabase still listens at `http://192.168.50.50:3011/`. Tailscale Serve
